@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Han 1 Feng · 空间</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0a0a0f;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        /* 动态粒子背景 */
+        #particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            width: 90%;
+            padding: 2rem;
+        }
+
+        /* 主卡片 */
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+        }
+        .card:hover { transform: translateY(-2px); }
+
+        /* 头像 */
+        .avatar {
+            width: 96px; height: 96px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 0 40px rgba(102, 126, 234, 0.3);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+        .tagline {
+            color: #8888aa;
+            font-size: 0.95rem;
+            margin-top: 0.3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* 徽章 */
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 2rem;
+        }
+        .badge {
+            background: rgba(102, 126, 234, 0.15);
+            border: 1px solid rgba(102, 126, 234, 0.25);
+            color: #aabbff;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+        }
+
+        /* 分割线 */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            margin: 1.5rem 0;
+        }
+
+        /* 技能条 */
+        .skills h3, .github h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        .skill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .skill-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.35rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #ccc;
+            transition: all 0.2s;
+        }
+        .skill-tag:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.4);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* GitHub 信息 */
+        .github {
+            margin-top: 0.5rem;
+        }
+        .github-stats {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .github-stat {
+            text-align: center;
+        }
+        .github-stat .num {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .github-stat .label {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 0.15rem;
+        }
+
+        /* 链接按钮 */
+        .links {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.25s;
+            border: 1px solid transparent;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #ccc;
+        }
+        .btn-outline:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* 页脚 */
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            color: #444;
+            font-size: 0.8rem;
+        }
+        .footer span { color: #667eea; }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .card { padding: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+            .github-stats { gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 粒子背景 -->
+    <canvas id="particles"></canvas>
+
+    <div class="container">
+        <div class="card">
+            <div class="avatar">H</div>
+            <h1>Han 1 Feng</h1>
+            <p class="tagline">✨ 数据 · 代码 · 创造</p>
+
+            <div class="badges">
+                <span class="badge">📍 中国</span>
+                <span class="badge">💻 GitHub 新手</span>
+                <span class="badge">📊 数据分析</span>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="skills">
+                <h3>🧰 技能栈</h3>
+                <div class="skill-group">
+                    <span class="skill-tag">Git & GitHub</span>
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">SQL</span>
+                    <span class="skill-tag">Power BI</span>
+                    <span class="skill-tag">数据分析</span>
+                    <span class="skill-tag">HTML / CSS</span>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="github">
+                <h3>🐙 GitHub</h3>
+                <div class="github-stats">
+                    <div class="github-stat">
+                        <div class="num">1</div>
+                        <div class="label">仓库</div>
+                    </div>
+                    <div class="github-stat">
+                        <div class="num">∞</div>
+                        <div class="label">可能性</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="links">
+                <a href="https://github.com/han-1-feng" target="_blank" class="btn btn-primary">
+                    🐙 GitHub
+                </a>
+                <a href="https://github.com/han-1-feng/demo-han-1-feng" target="_blank" class="btn btn-outline">
+                    📂 当前项目
+                </a>
+            </div>
+        </div>
+
+        <div class="footer">
+            Made with <span>❤</span> · 2026
+        </div>
+    </div>
+
+    <script>
+        // 粒子动画
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(102, 126, 234, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            // 连线
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(102, 126, 234, ${0.08 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
